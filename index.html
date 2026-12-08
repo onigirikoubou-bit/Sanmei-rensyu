@@ -119,15 +119,6 @@
     background-color: var(--pink-bg);
   }
 
-  /* 天中殺・年干天中（従の扱い：干支22pxと蔵干16pxの中間サイズ・下揃え） */
-  .kan-row td.sub-tenchu,
-  .shi-row td.sub-tenchu {
-    font-size: 19px;
-    font-weight: bold;
-    vertical-align: bottom;
-    padding-bottom: 3px;
-  }
-
   .insen-table th,
   .insen-table td {
     border: 1px solid var(--pink-border);
@@ -137,23 +128,37 @@
 
   .insen-table th {
     background-color: #f1b8cf;
-    font-size: 12px;
+    font-size: 11px;
     padding: 4px 0;
     color: #4a152b;
   }
 
-  /* 天干・地支行 */
+  /* 命式表示の干支・蔵干は明朝体 */
+  .insen-table td {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", "Noto Serif JP", serif;
+  }
+
+  /* 日・月・年の主たる干支 */
   .kan-row td,
   .shi-row td {
-    height: 38px;
-    font-size: 20px;
+    height: 40px;
+    font-size: 22px;
     font-weight: bold;
+  }
+
+  /* 天中殺・年干天中（従の扱い：干支22pxと蔵干16pxの中間サイズ・下揃え） */
+  .kan-row td.sub-tenchu,
+  .shi-row td.sub-tenchu {
+    font-size: 18px;
+    font-weight: bold;
+    vertical-align: bottom;
+    padding-bottom: 3px;
   }
 
   /* 蔵干行 */
   .zokan-row td {
     height: 28px;
-    font-size: 15px;
+    font-size: 16px;
     background-color: #fce4ec;
   }
 
@@ -340,23 +345,23 @@
         <th>日</th>
         <th>月</th>
         <th>年</th>
-        <th>天中殺</th>
+        <th>年干天中</th>
       </tr>
     </thead>
     <tbody>
       <tr class="kan-row">
-        <td data-field="a_kan" data-idx="0"></td>
+        <td class="sub-tenchu" data-field="a_kan" data-idx="0"></td>
         <td data-field="a_kan" data-idx="1"></td>
         <td data-field="a_kan" data-idx="2"></td>
         <td data-field="a_kan" data-idx="3"></td>
-        <td data-field="a_kan" data-idx="4"></td>
+        <td class="sub-tenchu" data-field="a_kan" data-idx="4"></td>
       </tr>
       <tr class="shi-row">
-        <td data-field="a_shi" data-idx="0"></td>
+        <td class="sub-tenchu" data-field="a_shi" data-idx="0"></td>
         <td data-field="a_shi" data-idx="1"></td>
         <td data-field="a_shi" data-idx="2"></td>
         <td data-field="a_shi" data-idx="3"></td>
-        <td data-field="a_shi" data-idx="4"></td>
+        <td class="sub-tenchu" data-field="a_shi" data-idx="4"></td>
       </tr>
       <tr class="zokan-row">
         <td></td>
@@ -502,7 +507,7 @@
       rows.push(row);
     }
 
-    // 1行目をヘッダーとして除外し、2行目以降をオブジェクト化
+    // 1行目からすべてをデータとしてオブジェクト化
     return rows.filter(r => r[0]).map(r => {
       const obj = {};
       COLUMNS.forEach((col, idx) => {
@@ -664,7 +669,8 @@
 
   // 起動時にデータ読み込み
   initData();
-// Service Workerの登録（PWA化）
+
+  // Service Workerの登録（PWA化）
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch((err) => {
