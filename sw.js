@@ -1,4 +1,4 @@
-const CACHE_NAME = "sanmei-app-shell-v1";
+const CACHE_NAME = "sanmei-app-shell-v2";
 const ASSETS = [
   "./",
   "./index.html",
