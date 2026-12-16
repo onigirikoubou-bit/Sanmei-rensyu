@@ -838,10 +838,10 @@
     }
   }
 
-  // B列（a_kan）のカンマ区切り3番目（index 2）から日干を取得
+  // B列（a_kan）のカンマ区切り2番目（index 1：日干列）から日干を取得
   function getNikkan(record) {
     const parts = (record.a_kan || "").split(",").map(s => s.trim());
-    return parts[2] || "";
+    return parts[1] || "";
   }
 
   // 指定フィールドにキーワードが含まれるか判定
