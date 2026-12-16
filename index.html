@@ -114,8 +114,8 @@
   /* a部エリア：陰占テーブルと横並びの逆引きボタン */
   .a-section {
     display: flex;
-    align-items: flex-start;
-    gap: 8px;
+    align-items: stretch;
+    gap: 6px;
     margin-bottom: 16px;
   }
 
@@ -175,18 +175,19 @@
   .lookup-side {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    justify-content: space-between;
+    gap: 4px;
     flex-shrink: 0;
+    width: 54px;
   }
 
   .btn-lookup {
     background-color: var(--btn-lookup);
-    padding: 10px 8px;
-    font-size: 12px;
-    line-height: 1.3;
-    writing-mode: vertical-rl;
-    letter-spacing: 0.15em;
-    min-height: 76px;
+    padding: 5px 4px;
+    font-size: 11px;
+    line-height: 1.15;
+    border-radius: 5px;
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -300,8 +301,8 @@
   .modal-content {
     background: #fff;
     width: 100%;
-    max-width: 400px;
-    max-height: 80vh;
+    max-width: 420px;
+    max-height: 82vh;
     border-radius: 10px;
     display: flex;
     flex-direction: column;
@@ -355,9 +356,23 @@
 
   /* 逆引きモーダル内部スタイル */
   .lookup-body {
-    padding: 14px 16px;
+    padding: 12px 14px;
     overflow-y: auto;
     flex: 1;
+  }
+
+  .lookup-filter-input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #c5b4e3;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 10px;
+    outline: none;
+  }
+
+  .lookup-filter-input:focus {
+    border-color: var(--btn-lookup);
   }
 
   .jikkan-grid {
@@ -395,10 +410,56 @@
     color: #6a1b9a;
   }
 
+  /* 選択肢グリッド（格法・支合・中殺・律納・守護神用） */
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+
+  .option-grid.single-col {
+    grid-template-columns: 1fr;
+  }
+
+  .option-btn {
+    border: 1px solid #d1c4e9;
+    background: #f8f2fc;
+    color: #311b92;
+    border-radius: 7px;
+    padding: 8px 8px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+    transition: background-color 0.15s;
+  }
+
+  .option-btn:active {
+    background: #e1bee7;
+  }
+
+  .option-label {
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1.25;
+  }
+
+  .option-count {
+    font-size: 11px;
+    color: #6a1b9a;
+    background: #ede7f6;
+    padding: 2px 6px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
   .lookup-back-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     margin-bottom: 10px;
     padding-bottom: 8px;
     border-bottom: 1px solid #eee;
@@ -413,12 +474,14 @@
     padding: 6px 10px;
     border-radius: 6px;
     cursor: pointer;
+    flex-shrink: 0;
   }
 
   .lookup-selected-label {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: bold;
     color: #4a148c;
+    text-align: right;
   }
 
   .candidate-list {
@@ -481,7 +544,7 @@
   <!-- b部：生年月日・コメント -->
   <div class="box-b" data-field="b">「命式表示」を押してください</div>
 
-  <!-- a部：陰占＋逆引きボタン -->
+  <!-- a部：陰占＋逆引きボタン群 -->
   <div class="a-section">
     <table class="insen-table">
       <thead>
@@ -533,7 +596,13 @@
     </table>
 
     <div class="lookup-side">
-      <button type="button" class="btn btn-lookup" id="btnLookupNikkan">日干</button>
+      <button type="button" class="btn btn-lookup" data-lookup="nikkan">日干</button>
+      <button type="button" class="btn btn-lookup" data-lookup="shugoshin">守護</button>
+      <button type="button" class="btn btn-lookup" data-lookup="ango">暗合</button>
+      <button type="button" class="btn btn-lookup" data-lookup="shigo">支合</button>
+      <button type="button" class="btn btn-lookup" data-lookup="kakuho">格法</button>
+      <button type="button" class="btn btn-lookup" data-lookup="chusatsu">中殺</button>
+      <button type="button" class="btn btn-lookup" data-lookup="ritsuin">律納</button>
     </div>
   </div>
 
@@ -587,11 +656,11 @@
   </div>
 </div>
 
-<!-- 逆引きオーバーレイ（日干選択 → 該当者リスト） -->
+<!-- 逆引きオーバーレイ -->
 <div class="modal-overlay" id="lookupModal">
   <div class="modal-content">
     <div class="modal-header modal-header-lookup">
-      <span id="lookupModalTitle">日干から探す</span>
+      <span id="lookupModalTitle">逆引き検索</span>
       <button type="button" class="close-btn" id="btnCloseLookup">&times;</button>
     </div>
     <div class="lookup-body" id="lookupBody"></div>
@@ -625,15 +694,55 @@
   // 十干一覧
   const JIKKAN_LIST = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
 
+  // 各逆引きカテゴリの定義
+  const LOOKUP_CONFIG = {
+    shugoshin: {
+      title: "守護神・忌神から探す",
+      field: "c_shugoshin",
+      options: ["守護神帝王", "忌神帝王"]
+    },
+    shigo: {
+      title: "支合から探す",
+      field: "c_shigo",
+      options: ["三合会局", "大半会", "方三位"]
+    },
+    kakuho: {
+      title: "格法から探す",
+      field: "c_kakuho",
+      options: [
+        "一気格", "完全格", "印綬格", "従生格", "従財格",
+        "従生財格", "従官格", "殺印相生格", "一気生成格", "正気官星格",
+        "天福貴人格", "官禄同座", "天元格", "偏気官星格", "偏気格最上位",
+        "七殺格", "正気財星格", "正財破格", "偏財破格", "正気印神綬了格",
+        "準正印格", "偏気印神綬了格", "傷官格", "食禄神格", "生処集生格",
+        "壬騎龍背格", "三奇格", "子遥巳格", "八専禄旺格", "破官格",
+        "冲禄格", "干合支刑格", "干支双連", "六甲", "子午双包格",
+        "連珠格", "四鎮貴格", "貴人黄枢格", "四正格", "井蘭",
+        "墓殺格", "夾殺持丘格", "土局潤下格", "潤下破格", "天干二重干合"
+      ]
+    },
+    chusatsu: {
+      title: "宿命中殺から探す",
+      field: "c_chusatsu",
+      options: ["全中殺", "互換中殺", "二中殺", "日座中殺"]
+    },
+    ritsuin: {
+      title: "律音納音から探す",
+      field: "c_ritsuin",
+      options: ["律音", "納音"]
+    }
+  };
+
   // URL未設定時の動作確認用サンプルデータ
   const SAMPLE_CSV = `b,a_kan,a_shi,a_zokan1,a_zokan2,a_zokan3,c_shugoshin,c_kango,c_shigo,c_kakuho,c_kyokuho,c_chusatsu,c_ritsuin
-"1974年8月18日（女性）サンプル","寅,戊,壬,甲,子","卯,申,申,寅,丑","戊,戊,戊","壬,壬,丙","庚,庚,甲","守護神：丙・甲 / 忌神：土性","なし","なし","従殺格（仮）","なし","宿命二中殺","なし"`;
+"1974年8月18日（女性）サンプル","寅,戊,壬,甲,子","卯,申,申,寅,丑","戊,戊,戊","壬,壬,丙","庚,庚,甲","守護神帝王（丙・甲）","暗合あり","大半会","従生財格","なし","宿命二中殺","律音"`;
 
   let dataset = [];
   let deck = [];
   let startTime = null;
   let timerInterval = null;
   let currentRecord = null;
+  let activeLookupType = null;
 
   // CSVパース処理
   function parseCSV(text) {
@@ -713,6 +822,12 @@
   function getNikkan(record) {
     const parts = (record.a_kan || "").split(",").map(s => s.trim());
     return parts[2] || "";
+  }
+
+  // 指定フィールドにキーワードが含まれるか判定（部分一致・改行/空白揺れ吸収）
+  function matchesKeyword(record, field, keyword) {
+    const raw = String(record[field] || "");
+    return raw.includes(keyword);
   }
 
   // 重複なしランダム抽出
@@ -811,16 +926,43 @@
     localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 30)));
   }
 
+  // 逆引き開始エントリ
+  function openLookup(type) {
+    activeLookupType = type;
+
+    if (dataset.length === 0) {
+      document.getElementById("lookupModalTitle").textContent = "逆引き検索";
+      document.getElementById("lookupBody").innerHTML = '<div class="empty-msg">データがまだ読み込まれていません</div>';
+      lookupModal.classList.add("active");
+      return;
+    }
+
+    if (type === "nikkan") {
+      renderJikkanPicker();
+    } else if (type === "ango") {
+      // 暗合は選択肢なしで即座に「暗合」部分一致リストを表示
+      const matches = dataset
+        .map((record, index) => ({ record, index }))
+        .filter(({ record }) => matchesKeyword(record, "c_kango", "暗合"));
+      renderCandidateList({
+        title: "干合と暗合「暗合」一覧",
+        badgeLabel: `暗合（${matches.length}件）`,
+        matches,
+        backHandler: null,
+        subField: "c_kango"
+      });
+    } else {
+      renderOptionPicker(type, "");
+    }
+
+    lookupModal.classList.add("active");
+  }
+
   // 逆引きモーダル：十干一覧を描画
   function renderJikkanPicker() {
     const titleEl = document.getElementById("lookupModalTitle");
     const bodyEl = document.getElementById("lookupBody");
     titleEl.textContent = "日干を選択";
-
-    if (dataset.length === 0) {
-      bodyEl.innerHTML = '<div class="empty-msg">データがまだ読み込まれていません</div>';
-      return;
-    }
 
     const buttonsHtml = JIKKAN_LIST.map(kan => {
       const count = dataset.filter(r => getNikkan(r) === kan).length;
@@ -836,38 +978,116 @@
 
     bodyEl.querySelectorAll(".jikkan-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        renderCandidateList(btn.dataset.kan);
+        const kan = btn.dataset.kan;
+        const matches = dataset
+          .map((record, index) => ({ record, index }))
+          .filter(({ record }) => getNikkan(record) === kan);
+        renderCandidateList({
+          title: `日干「${kan}」の一覧`,
+          badgeLabel: `日干：${kan}（${matches.length}件）`,
+          matches,
+          backHandler: renderJikkanPicker,
+          subField: null
+        });
       });
     });
   }
 
-  // 逆引きモーダル：選択した日干に該当する人物リストを描画
-  function renderCandidateList(targetKan) {
+  // 逆引きモーダル：選択肢一覧を描画（格法は絞り込み入力つき）
+  function renderOptionPicker(type, filterText = "") {
+    const config = LOOKUP_CONFIG[type];
+    if (!config) return;
+
     const titleEl = document.getElementById("lookupModalTitle");
     const bodyEl = document.getElementById("lookupBody");
-    titleEl.textContent = `日干「${targetKan}」の一覧`;
+    titleEl.textContent = config.title;
 
-    const matches = dataset
-      .map((record, index) => ({ record, index }))
-      .filter(({ record }) => getNikkan(record) === targetKan);
+    const normalizedFilter = filterText.trim();
+    const filteredOptions = normalizedFilter
+      ? config.options.filter(opt => opt.includes(normalizedFilter))
+      : config.options;
+
+    const filterHtml = type === "kakuho"
+      ? `<input type="search" class="lookup-filter-input" id="kakuhoFilterInput" placeholder="格法名で絞り込み（例：従、官、印、六甲）" value="${escapeHtml(filterText)}">`
+      : "";
+
+    const gridClass = config.options.length <= 4 ? "option-grid single-col" : "option-grid";
+
+    const buttonsHtml = filteredOptions.length > 0
+      ? filteredOptions.map(opt => {
+          const count = dataset.filter(r => matchesKeyword(r, config.field, opt)).length;
+          return `
+            <button type="button" class="option-btn" data-opt="${escapeHtml(opt)}">
+              <span class="option-label">${escapeHtml(opt)}</span>
+              <span class="option-count">${count}件</span>
+            </button>
+          `;
+        }).join("")
+      : `<div class="empty-msg" style="grid-column: 1 / -1;">該当する選択肢がありません</div>`;
+
+    bodyEl.innerHTML = `${filterHtml}<div class="${gridClass}">${buttonsHtml}</div>`;
+
+    if (type === "kakuho") {
+      const inputEl = document.getElementById("kakuhoFilterInput");
+      inputEl.addEventListener("input", (e) => {
+        const caretPos = e.target.selectionStart;
+        renderOptionPicker(type, e.target.value);
+        const nextInput = document.getElementById("kakuhoFilterInput");
+        if (nextInput) {
+          nextInput.focus();
+          if (typeof caretPos === "number") {
+            nextInput.setSelectionRange(caretPos, caretPos);
+          }
+        }
+      });
+    }
+
+    bodyEl.querySelectorAll(".option-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const chosenOpt = btn.dataset.opt;
+        const matches = dataset
+          .map((record, index) => ({ record, index }))
+          .filter(({ record }) => matchesKeyword(record, config.field, chosenOpt));
+
+        renderCandidateList({
+          title: `${chosenOpt} の一覧`,
+          badgeLabel: `${chosenOpt}（${matches.length}件）`,
+          matches,
+          backHandler: () => renderOptionPicker(type, normalizedFilter),
+          subField: config.field
+        });
+      });
+    });
+  }
+
+  // 逆引きモーダル：該当する人物リストを描画
+  function renderCandidateList({ title, badgeLabel, matches, backHandler, subField }) {
+    const titleEl = document.getElementById("lookupModalTitle");
+    const bodyEl = document.getElementById("lookupBody");
+    titleEl.textContent = title;
+
+    const backBtnHtml = backHandler
+      ? `<button type="button" class="lookup-back-btn" id="btnBackToPicker">← 選び直す</button>`
+      : `<span></span>`;
 
     const headerHtml = `
       <div class="lookup-back-bar">
-        <button type="button" class="lookup-back-btn" id="btnBackToJikkan">← 十干を選び直す</button>
-        <span class="lookup-selected-label">日干：${targetKan}（${matches.length}件）</span>
+        ${backBtnHtml}
+        <span class="lookup-selected-label">${escapeHtml(badgeLabel)}</span>
       </div>
     `;
 
     if (matches.length === 0) {
-      bodyEl.innerHTML = `${headerHtml}<div class="empty-msg">日干が「${targetKan}」のデータはありません</div>`;
+      bodyEl.innerHTML = `${headerHtml}<div class="empty-msg">該当するデータはありません</div>`;
     } else {
       const listHtml = matches.map(({ record, index }) => {
         const kanSummary = (record.a_kan || "").split(",").slice(1, 4).map(s => s.trim()).join("・");
         const shiSummary = (record.a_shi || "").split(",").slice(1, 4).map(s => s.trim()).join("・");
+        const extraText = subField && record[subField] ? ` ／ ${record[subField]}` : "";
         return `
           <button type="button" class="candidate-item" data-index="${index}">
             <span class="candidate-name">${escapeHtml(record.b || "名称なし")}</span>
-            <span class="candidate-sub">干支：${escapeHtml(kanSummary)} ／ ${escapeHtml(shiSummary)}</span>
+            <span class="candidate-sub">干支：${escapeHtml(kanSummary)} ／ ${escapeHtml(shiSummary)}${escapeHtml(extraText)}</span>
           </button>
         `;
       }).join("");
@@ -875,7 +1095,9 @@
       bodyEl.innerHTML = `${headerHtml}<div class="candidate-list">${listHtml}</div>`;
     }
 
-    document.getElementById("btnBackToJikkan").addEventListener("click", renderJikkanPicker);
+    if (backHandler) {
+      document.getElementById("btnBackToPicker").addEventListener("click", backHandler);
+    }
 
     bodyEl.querySelectorAll(".candidate-item").forEach(item => {
       item.addEventListener("click", () => {
@@ -902,6 +1124,13 @@
   // イベント登録
   document.getElementById("btnNext").addEventListener("click", showNextMeishiki);
   document.getElementById("btnDone").addEventListener("click", completePractice);
+
+  // 陰占横の逆引きボタン群
+  document.querySelectorAll("[data-lookup]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      openLookup(btn.dataset.lookup);
+    });
+  });
 
   // c部トグル開閉（ボタンでもボックス直接タップでも開閉可能）
   document.querySelectorAll(".row-c").forEach(row => {
@@ -944,11 +1173,6 @@
 
   // 逆引きオーバーレイ表示
   const lookupModal = document.getElementById("lookupModal");
-  document.getElementById("btnLookupNikkan").addEventListener("click", () => {
-    renderJikkanPicker();
-    lookupModal.classList.add("active");
-  });
-
   document.getElementById("btnCloseLookup").addEventListener("click", () => {
     lookupModal.classList.remove("active");
   });
