@@ -418,7 +418,7 @@
     color: #6a1b9a;
   }
 
-  /* 選択肢グリッド（格法・支合・中殺・律納・守護神用） */
+  /* 選択肢グリッド（格法・支合・暗合・中殺・律納・守護神用） */
   .option-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -714,7 +714,12 @@
     shugoshin: {
       title: "守護神・忌神から探す",
       field: "c_shugoshin",
-      options: ["守護神帝王", "忌神帝王", "雲龍型"]
+      options: ["守護神帝王", "忌神帝王"]
+    },
+    ango: {
+      title: "干合と暗合から探す",
+      field: "c_kango",
+      options: ["暗合", "雲龍型"]
     },
     shigo: {
       title: "支合から探す",
@@ -750,7 +755,7 @@
 
   // URL未設定時の動作確認用サンプルデータ
   const SAMPLE_CSV = `b,a_kan,a_shi,a_zokan1,a_zokan2,a_zokan3,c_shugoshin,c_kango,c_shigo,c_kakuho,c_kyokuho,c_chusatsu,c_ritsuin
-"1974年8月18日（女性）サンプル","寅,戊,壬,甲,子","卯,申,申,寅,丑","戊,戊,戊","壬,壬,丙","庚,庚,甲","守護神帝王（丙・甲）","暗合あり","大半会","従生財格","なし","宿命二中殺","律音"`;
+"1974年8月18日（女性）サンプル","寅,戊,壬,甲,子","卯,申,申,寅,丑","戊,戊,戊","壬,壬,丙","庚,庚,甲","守護神帝王（丙・甲）","暗合・雲龍型","大半会","従生財格","なし","宿命二中殺","律音"`;
 
   let dataset = [];
   let deck = [];
@@ -954,18 +959,6 @@
 
     if (type === "nikkan") {
       renderJikkanPicker();
-    } else if (type === "ango") {
-      // 暗合は選択肢なしで即座に「暗合」部分一致リストを表示
-      const matches = dataset
-        .map((record, index) => ({ record, index }))
-        .filter(({ record }) => matchesKeyword(record, "c_kango", "暗合"));
-      renderCandidateList({
-        title: "干合と暗合「暗合」一覧",
-        badgeLabel: `暗合（${matches.length}件）`,
-        matches,
-        backHandler: null,
-        subField: "c_kango"
-      });
     } else {
       renderOptionPicker(type, "");
     }
