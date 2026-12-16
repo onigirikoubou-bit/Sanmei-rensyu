@@ -128,6 +128,14 @@
     background-color: var(--pink-bg);
   }
 
+  .col-tenchu {
+    width: 12.5%;
+  }
+
+  .col-main {
+    width: 25%;
+  }
+
   .insen-table th,
   .insen-table td {
     border: 1px solid var(--pink-border);
@@ -155,13 +163,13 @@
     font-weight: bold;
   }
 
-  /* 天中殺・年干天中（従の扱い：干支22pxと蔵干16pxの中間サイズ・下揃え） */
+  /* 天中殺・年干天中（従の扱い：一回り小さい文字サイズ・下揃え） */
   .kan-row td.sub-tenchu,
   .shi-row td.sub-tenchu {
-    font-size: 19px;
+    font-size: 16px;
     font-weight: bold;
     vertical-align: bottom;
-    padding-bottom: 3px;
+    padding-bottom: 4px;
   }
 
   /* 蔵干行 */
@@ -178,12 +186,12 @@
     justify-content: space-between;
     gap: 4px;
     flex-shrink: 0;
-    width: 54px;
+    width: 48px;
   }
 
   .btn-lookup {
     background-color: var(--btn-lookup);
-    padding: 5px 4px;
+    padding: 5px 2px;
     font-size: 11px;
     line-height: 1.15;
     border-radius: 5px;
@@ -547,6 +555,13 @@
   <!-- a部：陰占＋逆引きボタン群 -->
   <div class="a-section">
     <table class="insen-table">
+      <colgroup>
+        <col class="col-tenchu">
+        <col class="col-main">
+        <col class="col-main">
+        <col class="col-main">
+        <col class="col-tenchu">
+      </colgroup>
       <thead>
         <tr>
           <th>天中殺</th>
@@ -824,7 +839,7 @@
     return parts[2] || "";
   }
 
-  // 指定フィールドにキーワードが含まれるか判定（部分一致・改行/空白揺れ吸収）
+  // 指定フィールドにキーワードが含まれるか判定
   function matchesKeyword(record, field, keyword) {
     const raw = String(record[field] || "");
     return raw.includes(keyword);
