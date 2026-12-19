@@ -240,14 +240,18 @@
     padding: 8px 10px;
     min-height: 40px;
     font-size: 14px;
-    display: flex;
-    align-items: center;
+    /* flex だと innerHTML 内のテキストと span が別アイテム扱いになり崩れるため block + line-height 調整 */
+    display: block;
+    line-height: 1.45;
     white-space: pre-wrap;
     word-break: break-all;
   }
 
   /* マスク状態（文字を隠す） */
   .box-c.masked {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: transparent;
     user-select: none;
     position: relative;
@@ -533,6 +537,16 @@
     padding: 24px 8px;
     font-size: 13px;
   }
+
+  /* 逆引きで選択したキーワードの赤文字強調 */
+  .lookup-highlight {
+    color: #c62828 !important;
+    font-weight: bold;
+    display: inline;
+    float: none;
+    position: static;
+  }
+
 </style>
 </head>
 <body>
@@ -871,9 +885,18 @@
     return `${min}分${sec}秒`;
   }
 
+  // 指定キーワードを赤文字spanで囲む（XSS対策でエスケープ後に置換・改行は<br>化）
+  function highlightText(text, keyword) {
+    const escapedText = escapeHtml(text).replace(/\r\n|\r|\n/g, "<br>");
+    if (!keyword) return escapedText;
+    const escapedKw = escapeHtml(keyword).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`(${escapedKw})`, "g");
+    return escapedText.replace(regex, '<span class="lookup-highlight">$1</span>');
+  }
+
   // 命式描画処理（revealAll: true ならc部をマスクせずにすべて表示）
   function renderMeishiki(record, options = {}) {
-    const { revealAll = false, startTimer = true } = options;
+    const { revealAll = false, startTimer = true, highlight = null } = options;
     if (!record) return;
     currentRecord = record;
 
@@ -885,9 +908,19 @@
 
       if (idx !== undefined) {
         const parts = val.split(",").map(s => s.trim());
-        el.textContent = parts[Number(idx)] || "";
+        const cellVal = parts[Number(idx)] || "";
+        if (highlight && highlight.field === field && Number(highlight.idx) === Number(idx) && highlight.keyword) {
+          el.innerHTML = highlightText(cellVal, highlight.keyword);
+        } else {
+          el.textContent = cellVal;
+        }
       } else {
-        el.textContent = val || "―";
+        const textVal = val || "―";
+        if (highlight && highlight.field === field && highlight.keyword) {
+          el.innerHTML = highlightText(textVal, highlight.keyword);
+        } else {
+          el.textContent = textVal;
+        }
       }
     });
 
@@ -995,7 +1028,8 @@
           badgeLabel: `日干：${kan}（${matches.length}件）`,
           matches,
           backHandler: renderJikkanPicker,
-          subField: null
+          subField: null,
+          highlight: { field: "a_kan", idx: 1, keyword: kan }
         });
       });
     });
@@ -1062,14 +1096,15 @@
           badgeLabel: `${chosenOpt}（${matches.length}件）`,
           matches,
           backHandler: () => renderOptionPicker(type, normalizedFilter),
-          subField: config.field
+          subField: config.field,
+          highlight: { field: config.field, keyword: chosenOpt }
         });
       });
     });
   }
 
   // 逆引きモーダル：該当する人物リストを描画
-  function renderCandidateList({ title, badgeLabel, matches, backHandler, subField }) {
+  function renderCandidateList({ title, badgeLabel, matches, backHandler, subField, highlight = null }) {
     const titleEl = document.getElementById("lookupModalTitle");
     const bodyEl = document.getElementById("lookupBody");
     titleEl.textContent = title;
@@ -1112,8 +1147,8 @@
         const idx = Number(item.dataset.index);
         const chosen = dataset[idx];
         if (chosen) {
-          // 逆引き選択時はマスクせずに全項目を表示
-          renderMeishiki(chosen, { revealAll: true, startTimer: false });
+          // 逆引き選択時はマスクせずに全項目を表示し、キーワードを赤文字強調
+          renderMeishiki(chosen, { revealAll: true, startTimer: false, highlight });
           lookupModal.classList.remove("active");
         }
       });
